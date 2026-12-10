@@ -14,6 +14,10 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    ignore:
+      # The Node.js types follow the runtime, which stays on the LTS line.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       # Minor and patch releases arrive as one pull request; majors stay
       # separate so each breaking change is reviewed on its own.
@@ -41,6 +45,11 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    ignore:
+      # Stay on Node.js 24 LTS (.nvmrc); moving to the next LTS is a decision,
+      # not a routine update. Digest and patch updates still come through.
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: build
       include: scope
