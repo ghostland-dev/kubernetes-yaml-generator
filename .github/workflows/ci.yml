@@ -1,0 +1,200 @@
+name: CI
+
+# Every change goes through the same gates, and only a commit on main that
+# passes all of them is deployed.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Nothing by default: each job asks for exactly what it needs.
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality:
+    name: Lint, types, unit tests, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Lifecycle scripts stay off: no dependency gets to run code at install time.
+      - run: npm ci --ignore-scripts
+
+      - name: Formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Types
+        run: npm run typecheck
+
+      - name: Unit and component tests, with coverage thresholds
+        run: npm run test:coverage
+
+      - name: Production build
+        run: npm run build
+
+      - name: Keep the build for deployment
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      # The suite drives the production build, content security policy included.
+      - run: npm run build
+
+      - name: Desktop and mobile scenarios
+        run: npm run test:e2e
+
+      - name: Keep the report of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  manifests:
+    name: Validate generated manifests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      KUBECONFORM_VERSION: v0.8.0
+      KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install kubeconform, checksum verified
+        run: |
+          curl --fail --silent --show-error --location --output kubeconform.tar.gz \
+            "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"
+          echo "${KUBECONFORM_SHA256}  kubeconform.tar.gz" | sha256sum --check
+          tar --extract --gzip --file kubeconform.tar.gz --directory "${RUNNER_TEMP}" kubeconform
+
+      # The files under examples/ and deploy/ are written by the generator
+      # itself (a unit test keeps them current), so this checks its output
+      # against the Kubernetes OpenAPI schemas.
+      - name: Check against the Kubernetes schemas
+        run: |
+          "${RUNNER_TEMP}/kubeconform" -strict -summary -skip Kustomization \
+            -kubernetes-version 1.34.0 examples deploy/kubernetes
+
+      - name: Render the kustomization
+        run: kubectl kustomize deploy/kubernetes > /dev/null
+
+  container:
+    name: Container image and cluster
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      IMAGE: kubernetes-yaml-generator:ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint the Dockerfile
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: Dockerfile
+          failure-threshold: warning
+
+      - name: Build
+        run: docker build --tag "${IMAGE}" .
+
+      - name: Run it read-only, without capabilities, and check what it serves
+        run: scripts/smoke-test-image.sh "${IMAGE}"
+
+      - name: Scan for vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      # A real API server, with Pod Security admission and an enforcing
+      # network plugin, has the last word on the manifests.
+      - name: Deploy to a disposable Kubernetes cluster
+        run: scripts/verify-cluster.sh "${IMAGE}"
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [quality, e2e, manifests, container]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write # publish the site
+      id-token: write # prove to Pages that the build comes from this workflow
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Check the live site
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in $(seq 1 12); do
+            page="$(curl --fail --silent --show-error --location "${PAGE_URL}")" &&
+              grep --quiet "Content-Security-Policy" <<<"${page}" &&
+              grep --quiet '<div id="root">' <<<"${page}" &&
+              { echo "Live at ${PAGE_URL}"; exit 0; }
+            echo "Attempt ${attempt}: not there yet"
+            sleep 10
+          done
+          echo "::error::${PAGE_URL} does not serve the application"
+          exit 1
