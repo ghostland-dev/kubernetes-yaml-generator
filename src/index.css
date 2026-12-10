@@ -1,3 +1,169 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Colours are semantic tokens rather than palette steps, so components never
+ * need a light and a dark variant: the theme swaps the values underneath.
+ */
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-code-key: var(--code-key);
+  --color-code-string: var(--code-string);
+  --color-code-literal: var(--code-literal);
+
+  --shadow-pop: 0 12px 40px -12px rgb(0 0 0 / 0.35), 0 2px 6px -2px rgb(0 0 0 / 0.2);
+}
+
+:root {
+  color-scheme: light;
+  --canvas: #f5f6f8;
+  --surface: #ffffff;
+  --raised: #f0f2f5;
+  --line: #e2e5eb;
+  --line-strong: #cbd0d9;
+  --ink: #10141c;
+  --muted: #4f596b;
+  --subtle: #7b8496;
+  --accent: #2f62d8;
+  --accent-strong: #244fb4;
+  --accent-ink: #ffffff;
+  --accent-soft: rgb(47 98 216 / 0.09);
+  --good: #14804a;
+  --good-soft: rgb(20 128 74 / 0.1);
+  --warn: #a85d00;
+  --warn-soft: rgb(168 93 0 / 0.1);
+  --bad: #c4303b;
+  --bad-soft: rgb(196 48 59 / 0.09);
+  --code-key: #2553c0;
+  --code-string: #0f7a52;
+  --code-literal: #a34e00;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #090b0f;
+  --surface: #0f1218;
+  --raised: #161a22;
+  --line: #1f2530;
+  --line-strong: #2f3746;
+  --ink: #e9ecf2;
+  --muted: #9aa3b5;
+  --subtle: #697286;
+  --accent: #6f9cff;
+  --accent-strong: #8fb2ff;
+  --accent-ink: #081022;
+  --accent-soft: rgb(111 156 255 / 0.12);
+  --good: #45d08f;
+  --good-soft: rgb(69 208 143 / 0.12);
+  --warn: #f2b247;
+  --warn-soft: rgb(242 178 71 / 0.12);
+  --bad: #f4777b;
+  --bad-soft: rgb(244 119 123 / 0.12);
+  --code-key: #8fb2ff;
+  --code-string: #7ddcaa;
+  --code-literal: #f2b247;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+  }
+
+  /* Thin scrollbars that take their colours from the theme. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility field {
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  padding: 0.4375rem 0.625rem;
+  font-size: var(--text-sm);
+  line-height: 1.25rem;
+  color: var(--ink);
+  transition:
+    border-color 120ms,
+    box-shadow 120ms;
+
+  &::placeholder {
+    color: var(--subtle);
+  }
+
+  &:hover {
+    border-color: var(--subtle);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--bad);
+  }
+
+  &[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 3px var(--bad-soft);
+  }
+}
