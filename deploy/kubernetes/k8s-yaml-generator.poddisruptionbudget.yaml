@@ -1,0 +1,12 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: k8s-yaml-generator
+  namespace: k8s-yaml-generator
+  labels:
+    app.kubernetes.io/part-of: k8s-yaml-generator
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: k8s-yaml-generator

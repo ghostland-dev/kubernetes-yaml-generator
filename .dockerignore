@@ -1,0 +1,25 @@
+# Keep the build context to what the build needs: sources and their config.
+.git
+.github
+.devcontainer
+.vscode
+node_modules
+dist
+coverage
+test-results
+playwright-report
+
+# Not part of the app bundle
+deploy
+docs
+e2e
+examples
+scripts
+*.md
+LICENSE
+Dockerfile
+.dockerignore
+
+# Never send local secrets to the Docker daemon
+.env
+.env.*

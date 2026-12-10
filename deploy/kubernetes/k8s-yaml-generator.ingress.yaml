@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: k8s-yaml-generator
+  namespace: k8s-yaml-generator
+  labels:
+    app.kubernetes.io/part-of: k8s-yaml-generator
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - k8s-yaml-generator.example.com
+      secretName: k8s-yaml-generator-tls
+  rules:
+    - host: k8s-yaml-generator.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: k8s-yaml-generator
+                port:
+                  number: 80
