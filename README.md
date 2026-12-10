@@ -1,153 +1,178 @@
+# Kubernetes YAML Generator
 
+[![CI](https://github.com/ghostland-dev/kubernetes-yaml-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/ghostland-dev/kubernetes-yaml-generator/actions/workflows/ci.yml)
+[![Security](https://github.com/ghostland-dev/kubernetes-yaml-generator/actions/workflows/security.yml/badge.svg)](https://github.com/ghostland-dev/kubernetes-yaml-generator/actions/workflows/security.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ghostland-dev/kubernetes-yaml-generator/badge)](https://scorecard.dev/viewer/?uri=github.com/ghostland-dev/kubernetes-yaml-generator)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-### **Project Description: Kubernetes YAML Generator**
+Describe a workload in a form and get clean, validated Kubernetes manifests that
+are secure by default, with a security review alongside them as you type.
 
-![image](https://github.com/user-attachments/assets/8837bb24-7ed9-40fa-98de-03aa9548d936)
+**[Open the app →](https://ghostland-dev.github.io/kubernetes-yaml-generator/)**
 
-**Overview:**  
-The Kubernetes YAML Generator is a web application built with **React** and **TypeScript**. It streamlines the creation of Kubernetes configuration files, allowing developers and DevOps teams to quickly generate YAML manifests for deploying, managing, and scaling containerized applications.
+It runs entirely in your browser: there is no backend, no account, and nothing
+you enter leaves the page.
 
----
+![The editor on the left, the generated YAML on the right](docs/assets/editor.png)
 
-### **Features:**
-1. **Intuitive User Interface:**
-   - User-friendly design for creating configurations effortlessly.
-   - Form-based input for specifying Kubernetes resource parameters.
+## Why
 
-2. **Supported Resource Types:**
-   - Deployments
-   - Services
-   - ConfigMaps
-   - PersistentVolumeClaims (PVC)
-   - Secrets
-   - Jobs and CronJobs
+Writing a Deployment by hand is easy. Writing one that a platform team will let
+into production — non-root, read-only filesystem, capabilities dropped, resource
+requests, probes, a network policy, a disruption budget — means remembering a
+dozen fields across five resources, and getting the labels to line up between
+them. This tool starts from that hardened baseline and tells you, with a reason
+and a fix, whenever a change moves away from it.
 
-3. **Dynamic YAML Generation:**
-   - Auto-generates YAML manifests based on user input.
-   - Real-time preview of YAML files for instant feedback.
+## Features
 
-4. **Customization Options:**
-   - Support for annotations, labels, and environment variable injection.
-   - Namespace configuration and image pull policies.
+- **15 resource kinds**, from Namespace to NetworkPolicy — see
+  [What it generates](#what-it-generates).
+- **Secure by default.** New workloads run as non-root with a read-only root
+  filesystem, no capabilities, the default seccomp profile, resource requests
+  and a memory limit.
+- **Security review.** 28 rules based on the Pod Security Standards and
+  production practice score the project from 0 to 100, explain each finding and
+  say how to fix it. See [docs/security-review.md](docs/security-review.md).
+- **Validation as you type.** Names, labels, image references, quantities,
+  ports, cron schedules and more are checked against the rules of the
+  Kubernetes API, with the error shown on the field it concerns.
+- **Resources that know about each other.** Add a Service next to a Deployment
+  and it selects its pods and targets its ports; the same goes for an Ingress,
+  an autoscaler, a disruption budget or a network policy.
+- **Templates** for common stacks: web application, API with configuration,
+  PostgreSQL, scheduled backup, migration job, node agent, hardened namespace.
+- **Export your way.** Copy, download one file, or download a zip with one file
+  per resource and a `kustomization.yaml`, ready for `kubectl apply -k`.
+- **Share by link.** The whole project is encoded in the URL fragment, which
+  browsers never send to a server. Secret values are left out.
+- **Comfortable to use.** Undo and redo, light and dark themes, keyboard
+  navigation, and a layout that works on a phone.
 
-5. **Download and Export:**
-   - One-click download of generated YAML files.
-   - Option to copy YAML directly to the clipboard.
+![The security review, with findings and how to fix them](docs/assets/security-review.png)
 
-6. **Validation and Error Checking:**
-   - Ensures required fields are filled through input validation.
-   - Syntax highlighting and validation for generated YAML.
+## What it generates
 
----
+| Group                   | Kinds                                            |
+| ----------------------- | ------------------------------------------------ |
+| Workloads               | Deployment, StatefulSet, DaemonSet, Job, CronJob |
+| Networking              | Service, Ingress, NetworkPolicy                  |
+| Configuration & storage | ConfigMap, Secret, PersistentVolumeClaim         |
+| Scaling & resilience    | HorizontalPodAutoscaler, PodDisruptionBudget     |
+| Cluster                 | Namespace, ServiceAccount                        |
 
-### **Technologies Used:**
-- **Frontend:**
-  - React with TypeScript for type safety and scalable architecture.
-  - Tailwind CSS for responsive, customizable UI.
-  - React Hook Form for efficient form handling.
+Manifests use the current stable API versions (`apps/v1`, `batch/v1`,
+`networking.k8s.io/v1`, `autoscaling/v2`, `policy/v1`) and are written in the
+order they should be applied. The files under [`examples/`](examples) are the
+output of the built-in templates, unedited.
 
-- **Backend (Optional):**
-  - Node.js (for template persistence or server-side validation).
-  - Future integration with cloud tools for direct Kubernetes deployment.
+## Privacy and security
 
-- **Tooling:**
-  - ESLint and Prettier for maintaining code quality.
-  - Vite or Webpack for optimized builds.
+- **No backend.** The app is a set of static files. It makes no network request
+  after loading, and its Content Security Policy forbids any
+  (`default-src 'none'`, no inline code, no third-party origin).
+- **Secrets stay in the tab.** Values typed into a Secret are written to the
+  YAML you export, and nowhere else: they are stripped from the project saved
+  in your browser's local storage and from share links.
+- **No tracking**, no analytics, no fonts or scripts from a CDN.
 
----
+The security policy and how to report a vulnerability are in
+[SECURITY.md](SECURITY.md).
 
-### **Use Cases:**
-- **For Developers:**
-  - Quickly prototype Kubernetes manifests during development.
-  
-- **For DevOps Engineers:**
-  - Simplify YAML creation for deploying workloads to clusters.
+## Run it yourself
 
-- **For Beginners:**
-  - Learn Kubernetes resource configuration interactively.
+### Locally
 
----
+Requires Node.js 24.
 
-### **Future Enhancements:**
-- Authentication and user profiles for saving frequently used templates.
-- Integration with Kubernetes APIs for direct YAML deployment.
-- Template sharing and collaboration features.
+```sh
+git clone https://github.com/ghostland-dev/kubernetes-yaml-generator.git
+cd kubernetes-yaml-generator
+npm ci
+npm run dev
+```
 
----
+### As a container
 
-### **Getting Started**
+Each release publishes a signed image for `linux/amd64` and `linux/arm64`. It
+runs as an unprivileged user on a read-only root filesystem:
 
-Follow these steps to get started with the Kubernetes YAML Generator:
+```sh
+docker run --rm -p 8080:8080 --read-only --tmpfs /tmp --cap-drop ALL \
+  ghcr.io/ghostland-dev/kubernetes-yaml-generator:2.0.0
+```
 
-1. **Clone the Repository:**
-   Clone the repository to your local machine:
-   ```bash
-   git clone https://github.com/Ismail-Mouyahada/kubernetes-yaml-generator.git
-   ```
+Then open <http://localhost:8080>.
 
-2. **Install Dependencies:**
-   Navigate to the project folder and install the dependencies:
-   ```bash
-   cd kubernetes-yaml-generator
-   npm install
-   ```
+### On Kubernetes
 
-3. **Run the Application:**
-   After installation, start the development server:
-   ```bash
-   npm run dev
-   ```
+The manifests in [`deploy/kubernetes`](deploy/kubernetes) were generated with
+the tool itself: a Deployment under the Restricted Pod Security Standard, with a
+Service, an Ingress, an autoscaler, a disruption budget and a network policy.
 
-4. **Access the Application:**
-   Open your browser and go to:
-   ```
-   http://localhost:3000
-   ```
+```sh
+kubectl apply -k "github.com/ghostland-dev/kubernetes-yaml-generator/deploy/kubernetes?ref=v2.0.0"
+```
 
-5. **Use the Application:**
-   - Select the Kubernetes resource type you want to configure (e.g., Deployment, Service, ConfigMap).
-   - Fill in the required fields. The YAML manifest will be generated dynamically.
-   - Download the YAML file or copy it to your clipboard.
+Change the host name of the Ingress first. [docs/deployment.md](docs/deployment.md)
+covers this, verifying the image signature, and hosting the static files
+anywhere else.
 
----
+## Development
 
-### **Dockerizing the Application**
+| Command                    | What it does                                                   |
+| -------------------------- | -------------------------------------------------------------- |
+| `npm run dev`              | Start the development server                                   |
+| `npm run check`            | Formatting, lint, types, tests with coverage, production build |
+| `npm test`                 | Unit and component tests                                       |
+| `npm run test:e2e`         | End-to-end tests against the production build                  |
+| `npm run manifests:update` | Regenerate `examples/` and `deploy/` from the templates        |
+| `npm run screenshots`      | Regenerate the images in this README from the running app      |
+| `npm run build`            | Type-check and build into `dist/`                              |
 
-Here’s how to dockerize your **Kubernetes YAML Generator** application.
+The code is split in two: `src/k8s` is the engine — data model, defaults,
+manifest builders, validation, security rules, export — and has no dependency
+on React or the DOM; `src/app` is the interface on top of it.
+[docs/architecture.md](docs/architecture.md) explains how the pieces fit, and
+[CONTRIBUTING.md](CONTRIBUTING.md) how to add a resource kind or a rule.
 
-1. **Build the Docker Image:**
-   After creating the `Dockerfile`, build the Docker image with:
-   ```bash
-   docker build -t k8s-yaml-generator .
-   ```
+## How it is verified
 
-2. **Run the Docker Image:**
-   Once the image is built, run the application in a Docker container:
-   ```bash
-   docker run -p 8080:80 k8s-yaml-generator
-   ```
+Every commit goes through the pipeline in [`.github/workflows`](.github/workflows),
+and only a commit on `main` that passes all of it is deployed.
 
-3. **Access the Application:**
-   Open your browser and go to:
-   ```
-   http://localhost:8080
-   ```
+| Stage             | What runs                                                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Code              | Prettier, ESLint (strict, type-checked), TypeScript in strict mode                                                                               |
+| Tests             | Vitest and Testing Library, with coverage thresholds of 95% lines and 90% branches                                                               |
+| End to end        | Playwright drives the production build, desktop and mobile, and fails on any console error — which is how a CSP violation would show up          |
+| Manifests         | Generated files are checked by kubeconform against the Kubernetes schemas, then applied to a real API server in a disposable kind cluster        |
+| Container         | hadolint, a Trivy vulnerability scan, and a run under the same restrictions as in production, checking the security headers it sends             |
+| Cluster           | The image is deployed from `deploy/kubernetes` under the Restricted Pod Security Standard, and its NetworkPolicy is tested from two namespaces   |
+| Supply chain      | `npm audit` with registry signature verification, dependency review on pull requests, Trivy (vulnerabilities, secrets, misconfiguration), CodeQL |
+| Repository health | OpenSSF Scorecard; actions pinned by commit SHA, base images by digest, least-privilege workflow tokens; Dependabot keeps the pins moving        |
+| Release           | Multi-architecture image signed with Sigstore, published with an SBOM and SLSA build provenance                                                  |
 
----
+The two scripts behind the container and cluster stages run the same way on a
+laptop: [`scripts/smoke-test-image.sh`](scripts/smoke-test-image.sh) and
+[`scripts/verify-cluster.sh`](scripts/verify-cluster.sh).
 
-### **Author**
+## Scope and limitations
 
-**Ismail Mouyahada**  
-*Software and IT Architecture Manager* & *Full Stack Developer*  
+- One container per pod: init containers and sidecars are not modelled.
+- Built-in kinds only — no custom resources, no Helm chart output.
+- It generates manifests; it does not read existing YAML back in. Projects are
+  reopened from the browser's storage or from a share link.
+- Validation covers what can be known from the manifest. It does not replace a
+  server-side dry run against your cluster, whose admission policies and
+  installed versions it cannot see.
 
-GitHub: [Ismail-Mouyahada](https://github.com/Ismail-Mouyahada)  
-LinkedIn: [linkedin.com/in/ismail-mouyahada](https://linkedin.com/in/ismail-mouyahada)
+## Contributing
 
----
- 
+Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md);
+changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-## Deploy
+## License
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fghostland-dev%2Fkubernetes-yaml-generator)
-
-Click the button to deploy your own copy on Vercel in one step.
+[MIT](LICENSE) © [Ismail Mouyahada](https://www.ismail-mouyahada.com) ·
+[GitHub](https://github.com/ghostland-dev)
