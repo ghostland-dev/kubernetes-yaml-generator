@@ -26,7 +26,7 @@ FROM nginxinc/nginx-unprivileged:1.31-alpine-slim@sha256:a8cb0f33d51fa107c96fd2b
 # Pick up the operating system patches published since the base image was
 # built (pinning each package version instead would freeze known CVEs in),
 # and drop the placeholder pages the base image ships.
-USER root
+USER 0:0
 # hadolint ignore=DL3017
 RUN apk upgrade --no-cache \
     && rm -rf /usr/share/nginx/html/*
@@ -45,4 +45,4 @@ COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget --quiet --spider http://127.0.0.1:8080/healthz || exit 1
+    CMD ["wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]
