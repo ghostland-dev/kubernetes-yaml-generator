@@ -31,6 +31,12 @@
   --color-code-key: var(--code-key);
   --color-code-string: var(--code-string);
   --color-code-literal: var(--code-literal);
+  --color-zone-exchange: var(--zone-exchange);
+  --color-zone-steering: var(--zone-steering);
+  --color-zone-operations: var(--zone-operations);
+  --color-zone-reference: var(--zone-reference);
+  --color-zone-data: var(--zone-data);
+  --color-zone-foundation: var(--zone-foundation);
 
   --shadow-pop: 0 12px 40px -12px rgb(0 0 0 / 0.35), 0 2px 6px -2px rgb(0 0 0 / 0.2);
 }
@@ -58,6 +64,12 @@
   --code-key: #2553c0;
   --code-string: #0f7a52;
   --code-literal: #a34e00;
+  --zone-exchange: #2f62d8;
+  --zone-steering: #b8328a;
+  --zone-operations: #6d45d0;
+  --zone-reference: #a85d00;
+  --zone-data: #0b7f86;
+  --zone-foundation: #5b6577;
 }
 
 [data-theme='dark'] {
@@ -83,6 +95,12 @@
   --code-key: #8fb2ff;
   --code-string: #7ddcaa;
   --code-literal: #f2b247;
+  --zone-exchange: #6f9cff;
+  --zone-steering: #f37fc1;
+  --zone-operations: #a98bff;
+  --zone-reference: #f2b247;
+  --zone-data: #3fcfd0;
+  --zone-foundation: #8f9ab0;
 }
 
 @layer base {

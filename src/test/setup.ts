@@ -11,6 +11,27 @@ export function stubColorScheme(scheme: 'light' | 'dark'): void {
     }) as MediaQueryList;
 }
 
+const resizeObservers = new Set<ResizeObserverCallback>();
+
+/** Nor does it measure anything: this is the size every observed element reports. */
+export function resizeTo(width: number, height: number): void {
+  const entry = { contentRect: { width, height } } as ResizeObserverEntry;
+  for (const notify of resizeObservers) notify([entry], {} as ResizeObserver);
+}
+
+window.ResizeObserver = class implements ResizeObserver {
+  constructor(private readonly callback: ResizeObserverCallback) {}
+  observe(): void {
+    resizeObservers.add(this.callback);
+  }
+  unobserve(): void {
+    resizeObservers.delete(this.callback);
+  }
+  disconnect(): void {
+    resizeObservers.delete(this.callback);
+  }
+};
+
 beforeEach(() => {
   stubColorScheme('light');
 });

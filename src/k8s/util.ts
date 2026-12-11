@@ -113,3 +113,8 @@ export function selects(selector: readonly Pair[], labels: Record<string, string
   const wanted = Object.entries(toRecord(selector));
   return wanted.length > 0 && wanted.every(([key, value]) => labels[key] === value);
 }
+
+/** Like `selects`, but an empty selector means "every pod in the namespace", as for policies and budgets. */
+export function covers(selector: readonly Pair[], workload: Workload): boolean {
+  return Object.keys(toRecord(selector)).length === 0 || selects(selector, podLabels(workload));
+}

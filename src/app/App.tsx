@@ -186,6 +186,12 @@ export function App() {
             tab={tab}
             onTab={setTab}
             onOpen={open}
+            onSelect={(id) => {
+              dispatch({ type: 'select', id });
+            }}
+            onChange={(resource) => {
+              dispatch({ type: 'update', resource });
+            }}
           />
         </div>
       </main>

@@ -1,6 +1,6 @@
-import type { Kind, Pair, Resource, ResourceOf, Workload } from './schema';
+import type { Kind, Resource, ResourceOf, Workload } from './schema';
 import { isWorkload } from './schema';
-import { parseImage, podLabels, selects, toRecord } from './util';
+import { covers, parseImage, podLabels, selects } from './util';
 
 /**
  * Security and reliability review of a project.
@@ -93,11 +93,6 @@ function inNamespace<K extends Kind>(
 
 function workloadsIn(project: readonly Resource[], namespace: string): Workload[] {
   return project.filter(isWorkload).filter((workload) => workload.namespace === namespace);
-}
-
-/** An empty selector means "every pod in the namespace" for policies and budgets. */
-function covers(selector: readonly Pair[], workload: Workload) {
-  return Object.keys(toRecord(selector)).length === 0 || selects(selector, podLabels(workload));
 }
 
 function list(names: string[]): string {

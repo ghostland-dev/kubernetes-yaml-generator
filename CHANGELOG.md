@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Architecture view: an urbanisation map of the project and a 3D scene of the
+  same plan, with automatic zones and quarters and optional reclassification.
+
 ## [2.0.0] - 2026-12-10
 
 A rewrite. The generator now produces manifests that are valid and hardened by

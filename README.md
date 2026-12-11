@@ -46,6 +46,10 @@ and a fix, whenever a change moves away from it.
   per resource and a `kustomization.yaml`, ready for `kubectl apply -k`.
 - **Share by link.** The whole project is encoded in the URL fragment, which
   browsers never send to a server. Secret values are left out.
+- **Architecture view.** The project as an urbanisation plan of the SI — zones,
+  quarters and flows — and the same plan in 3D, with drag to turn, zoom and a
+  full-screen mode for demos. Placement is automatic; a resource can be moved
+  to another zone or quarter.
 - **Comfortable to use.** Undo and redo, light and dark themes, keyboard
   navigation, and a layout that works on a phone.
 

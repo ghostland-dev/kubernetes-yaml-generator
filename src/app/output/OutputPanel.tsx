@@ -1,4 +1,13 @@
-import { CircleAlert, CircleCheck, Copy, Download, FileArchive, Link2 } from 'lucide-react';
+import {
+  CircleAlert,
+  CircleCheck,
+  Copy,
+  Download,
+  FileArchive,
+  Link2,
+  Maximize2,
+  Minimize2,
+} from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { AuditReport } from '../../k8s/audit';
 import { buildArchive, BUNDLE_BASENAME, fileNameFor } from '../../k8s/export';
@@ -6,14 +15,15 @@ import type { Resource } from '../../k8s/schema';
 import { encodeShareFragment, hasSecretValues } from '../../k8s/share';
 import type { Issue } from '../../k8s/validate';
 import { bundleToYaml, toYaml } from '../../k8s/yaml';
-import { Button } from '../../ui/Button';
+import { Button, IconButton } from '../../ui/Button';
 import { cx } from '../../ui/cx';
 import { Segmented } from '../../ui/fields';
+import { Architecture } from '../map/Architecture';
 import { copy, download, shareUrl } from './actions';
 import { SecurityReview } from './SecurityReview';
 import { YamlView } from './YamlView';
 
-export type OutputTab = 'yaml' | 'review';
+export type OutputTab = 'yaml' | 'review' | 'map';
 type Scope = 'selected' | 'all';
 
 /** A status message that clears itself after a moment. */
@@ -48,6 +58,9 @@ interface OutputPanelProps {
   onTab: (tab: OutputTab) => void;
   /** Selects a resource and brings its form into view. */
   onOpen: (resourceId: string) => void;
+  /** Selects a resource without leaving the panel. */
+  onSelect: (resourceId: string) => void;
+  onChange: (resource: Resource) => void;
 }
 
 export function OutputPanel({
@@ -58,10 +71,24 @@ export function OutputPanel({
   tab,
   onTab,
   onOpen,
+  onSelect,
+  onChange,
 }: OutputPanelProps) {
   const [scope, setScope] = useState<Scope>('selected');
+  const [expanded, setExpanded] = useState(false);
   const [status, flash] = useFlash();
   const tabsId = useId();
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExpanded(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [expanded]);
 
   // What the code view holds: one resource, or the whole project in a single file.
   const single =
@@ -80,12 +107,17 @@ export function OutputPanel({
   const tabs: { id: OutputTab; label: string }[] = [
     { id: 'yaml', label: 'YAML' },
     { id: 'review', label: 'Security review' },
+    { id: 'map', label: 'Architecture' },
   ];
 
   return (
     <section
       aria-label="Output"
-      className="@container relative flex min-h-0 flex-1 flex-col bg-surface"
+      className={cx(
+        '@container flex flex-col bg-surface',
+        // Full screen covers the whole app, which leaves room for a demo.
+        expanded ? 'fixed inset-0 z-40' : 'relative min-h-0 flex-1',
+      )}
     >
       <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line px-3 sm:px-4">
         <div role="tablist" aria-label="Output" className="flex h-full items-stretch gap-1">
@@ -131,6 +163,20 @@ export function OutputPanel({
               { value: 'all', label: `All ${resources.length}` },
             ]}
           />
+        )}
+        {(tab === 'map' || expanded) && (
+          <IconButton
+            label={expanded ? 'Exit full screen' : 'Full screen'}
+            onClick={() => {
+              setExpanded(!expanded);
+            }}
+          >
+            {expanded ? (
+              <Minimize2 aria-hidden className="size-4" />
+            ) : (
+              <Maximize2 aria-hidden className="size-4" />
+            )}
+          </IconButton>
         )}
       </div>
 
@@ -209,7 +255,18 @@ export function OutputPanel({
         aria-labelledby={`${tabsId}-${tab}`}
         className={cx('min-h-0 flex-1 overflow-auto', tab === 'review' && 'bg-canvas')}
       >
-        {tab === 'review' ? (
+        {tab === 'map' ? (
+          <Architecture
+            resources={resources}
+            selected={selected}
+            onSelect={onSelect}
+            onOpen={(id) => {
+              setExpanded(false);
+              onOpen(id);
+            }}
+            onChange={onChange}
+          />
+        ) : tab === 'review' ? (
           <SecurityReview report={report} empty={empty} onOpen={onOpen} />
         ) : empty ? (
           <p className="p-6 font-mono text-[12.5px] text-subtle">

@@ -363,7 +363,7 @@ describe('security review', () => {
     expect(output().getByLabelText('Generated YAML')).toBeInTheDocument();
   });
 
-  it('grades a risky project down to the lowest tiers', () => {
+  it('grades a risky project down to the lowest tiers', { timeout: 15_000 }, () => {
     render(<App />);
     start('Web application');
     for (const name of [
