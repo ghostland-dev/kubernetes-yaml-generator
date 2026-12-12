@@ -1,4 +1,4 @@
-# Kubernetes YAML Generator
+# KEG - Kubernetes YAML Generator
 
 [![CI](https://github.com/ghostland-dev/kubernetes-yaml-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/ghostland-dev/kubernetes-yaml-generator/actions/workflows/ci.yml)
 [![Security](https://github.com/ghostland-dev/kubernetes-yaml-generator/actions/workflows/security.yml/badge.svg)](https://github.com/ghostland-dev/kubernetes-yaml-generator/actions/workflows/security.yml)
