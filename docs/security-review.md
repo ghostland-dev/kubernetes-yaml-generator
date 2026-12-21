@@ -23,8 +23,8 @@ severity, and the score never goes below 0.
 | Low      | 3                   |
 | Info     | 0                   |
 
-| Score    | Grade |
-| -------- | ----- |
+| Score     | Grade |
+| --------- | ----- |
 | 90 to 100 | A     |
 | 75 to 89  | B     |
 | 60 to 74  | C     |

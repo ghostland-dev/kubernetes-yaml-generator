@@ -30,7 +30,7 @@ as plain functions over plain data, and is tested without rendering anything.
 
 | Step      | Module             | Role                                                                                                                                                  |
 | --------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Model     | `k8s/schema.ts`    | A [zod](https://zod.dev) schema per kind, describing what the form holds, including half-typed input                                                 |
+| Model     | `k8s/schema.ts`    | A [zod](https://zod.dev) schema per kind, describing what the form holds, including half-typed input                                                  |
 | Catalogue | `k8s/kinds.ts`     | API version, group, documentation link and apply order of each kind                                                                                   |
 | Defaults  | `k8s/defaults.ts`  | `createResource(kind)`: a new resource with the hardened settings                                                                                     |
 | Build     | `k8s/manifest/`    | `toManifest(resource)`: the Kubernetes API object, with empty and default-valued fields left out                                                      |
