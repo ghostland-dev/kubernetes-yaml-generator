@@ -38,7 +38,7 @@ about the page itself and what it produces:
   data or any form field;
 - secret values reaching local storage, a share link or the network;
 - a way around the Content Security Policy;
-- generated manifests that are less safe than the interface says they are — a
+- generated manifests that are less safe than the interface says they are: a
   hardening switch that does not produce the corresponding field, or a security
   rule that passes when it should not;
 - the container image, the deployment manifests and the build and release

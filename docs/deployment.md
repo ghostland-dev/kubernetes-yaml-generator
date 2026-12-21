@@ -41,7 +41,7 @@ belongs to whatever terminates TLS in front of it.
 ### Verify the image
 
 Images are signed with [Sigstore](https://docs.sigstore.dev/) using the
-identity of the release workflow — there is no long-lived signing key — and
+identity of the release workflow (there is no long-lived signing key) and
 carry an SBOM and SLSA build provenance.
 
 ```sh

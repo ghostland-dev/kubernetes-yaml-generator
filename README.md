@@ -18,15 +18,15 @@ you enter leaves the page.
 ## Why
 
 Writing a Deployment by hand is easy. Writing one that a platform team will let
-into production — non-root, read-only filesystem, capabilities dropped, resource
-requests, probes, a network policy, a disruption budget — means remembering a
+into production (non-root, read-only filesystem, capabilities dropped, resource
+requests, probes, a network policy, a disruption budget) means remembering a
 dozen fields across five resources, and getting the labels to line up between
 them. This tool starts from that hardened baseline and tells you, with a reason
 and a fix, whenever a change moves away from it.
 
 ## Features
 
-- **15 resource kinds**, from Namespace to NetworkPolicy — see
+- **15 resource kinds**, from Namespace to NetworkPolicy; see
   [What it generates](#what-it-generates).
 - **Secure by default.** New workloads run as non-root with a read-only root
   filesystem, no capabilities, the default seccomp profile, resource requests
@@ -46,8 +46,8 @@ and a fix, whenever a change moves away from it.
   per resource and a `kustomization.yaml`, ready for `kubectl apply -k`.
 - **Share by link.** The whole project is encoded in the URL fragment, which
   browsers never send to a server. Secret values are left out.
-- **Architecture view.** The project as an urbanisation plan of the SI — zones,
-  quarters and flows — and the same plan in 3D, with drag to turn, zoom and a
+- **Architecture view.** The project as an urbanisation plan of the information system (zones,
+  quarters and flows) and the same plan in 3D, with drag to turn, zoom and a
   full-screen mode for demos. Placement is automatic; a resource can be moved
   to another zone or quarter.
 - **Comfortable to use.** Undo and redo, light and dark themes, keyboard
@@ -134,8 +134,8 @@ anywhere else.
 | `npm run screenshots`      | Regenerate the images in this README from the running app      |
 | `npm run build`            | Type-check and build into `dist/`                              |
 
-The code is split in two: `src/k8s` is the engine — data model, defaults,
-manifest builders, validation, security rules, export — and has no dependency
+The code is split in two: `src/k8s` is the engine (data model, defaults,
+manifest builders, validation, security rules, export) and has no dependency
 on React or the DOM; `src/app` is the interface on top of it.
 [docs/architecture.md](docs/architecture.md) explains how the pieces fit, and
 [CONTRIBUTING.md](CONTRIBUTING.md) how to add a resource kind or a rule.
@@ -149,7 +149,7 @@ and only a commit on `main` that passes all of it is deployed.
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Code              | Prettier, ESLint (strict, type-checked), TypeScript in strict mode                                                                               |
 | Tests             | Vitest and Testing Library, with coverage thresholds of 95% lines and 90% branches                                                               |
-| End to end        | Playwright drives the production build, desktop and mobile, and fails on any console error — which is how a CSP violation would show up          |
+| End to end        | Playwright drives the production build, desktop and mobile, and fails on any console error, which is how a CSP violation would show up          |
 | Manifests         | Generated files are checked by kubeconform against the Kubernetes schemas, then applied to a real API server in a disposable kind cluster        |
 | Container         | hadolint, a Trivy vulnerability scan, and a run under the same restrictions as in production, checking the security headers it sends             |
 | Cluster           | The image is deployed from `deploy/kubernetes` under the Restricted Pod Security Standard, and its NetworkPolicy is tested from two namespaces   |
@@ -164,7 +164,7 @@ laptop: [`scripts/smoke-test-image.sh`](scripts/smoke-test-image.sh) and
 ## Scope and limitations
 
 - One container per pod: init containers and sidecars are not modelled.
-- Built-in kinds only — no custom resources, no Helm chart output.
+- Built-in kinds only: no custom resources, no Helm chart output.
 - It generates manifests; it does not read existing YAML back in. Projects are
   reopened from the browser's storage or from a share link.
 - Validation covers what can be known from the manifest. It does not replace a

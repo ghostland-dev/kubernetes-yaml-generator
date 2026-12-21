@@ -50,7 +50,7 @@ Read [docs/architecture.md](docs/architecture.md) first. The short version:
    when the resource passes, a sentence explaining what is wrong when it fails,
    and `undefined` when the rule does not apply to that resource.
 2. Add tests to `src/k8s/audit.test.ts` for a passing and a failing case.
-3. Document it in [docs/security-review.md](docs/security-review.md) — a test
+3. Document it in [docs/security-review.md](docs/security-review.md); a test
    fails if a rule is missing from that page.
 
 Pick the severity by consequence, not by how easy the fix is: _high_ for a

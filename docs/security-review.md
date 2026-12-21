@@ -1,7 +1,7 @@
 # Security review
 
 Every project is reviewed as you edit it. The review is a set of rules that run
-over the resources in the project — in the browser, like everything else — and
+over the resources in the project (in the browser, like everything else) and
 turn into a list of findings, a score and a grade.
 
 The rules follow what a platform or security team checks before letting a
@@ -25,11 +25,11 @@ severity, and the score never goes below 0.
 
 | Score    | Grade |
 | -------- | ----- |
-| 90 – 100 | A     |
-| 75 – 89  | B     |
-| 60 – 74  | C     |
-| 40 – 59  | D     |
-| 0 – 39   | F     |
+| 90 to 100 | A     |
+| 75 to 89  | B     |
+| 60 to 74  | C     |
+| 40 to 59  | D     |
+| 0 to 39   | F     |
 
 A rule is evaluated once per resource it applies to, so the same weakness in
 three Deployments counts three times. The summary line ("23 of 26 checks
@@ -129,5 +129,5 @@ such as Trivy or Kubescape, in your delivery pipeline. It moves the first round
 of that feedback to the moment the manifest is written.
 
 The manifests generated from the built-in templates are checked in this
-repository against independent tools on every commit — see
+repository against independent tools on every commit; see
 [How it is verified](../README.md#how-it-is-verified).
