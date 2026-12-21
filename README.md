@@ -149,7 +149,7 @@ and only a commit on `main` that passes all of it is deployed.
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Code              | Prettier, ESLint (strict, type-checked), TypeScript in strict mode                                                                               |
 | Tests             | Vitest and Testing Library, with coverage thresholds of 95% lines and 90% branches                                                               |
-| End to end        | Playwright drives the production build, desktop and mobile, and fails on any console error, which is how a CSP violation would show up          |
+| End to end        | Playwright drives the production build, desktop and mobile, and fails on any console error, which is how a CSP violation would show up           |
 | Manifests         | Generated files are checked by kubeconform against the Kubernetes schemas, then applied to a real API server in a disposable kind cluster        |
 | Container         | hadolint, a Trivy vulnerability scan, and a run under the same restrictions as in production, checking the security headers it sends             |
 | Cluster           | The image is deployed from `deploy/kubernetes` under the Restricted Pod Security Standard, and its NetworkPolicy is tested from two namespaces   |
